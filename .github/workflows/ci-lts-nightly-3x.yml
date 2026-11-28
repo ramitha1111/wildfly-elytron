@@ -85,7 +85,16 @@ jobs:
         shell: bash
         run: echo "JAVA_HOME_25_SEMERU=$JAVA_HOME" >> $GITHUB_ENV
       
-      # 3. Generate toolchains.xml using captured environment variables
+      # 3. Cache Maven packages
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      
+      # 4. Generate toolchains.xml using captured environment variables
       - name: Generate toolchains.xml
         shell: bash
         run: |
@@ -159,7 +168,7 @@ jobs:
           </toolchains>
           EOF
       
-      # 4. Update hosts file for networking tests (Linux)
+      # 5. Update hosts file for networking tests (Linux)
       - name: Update hosts file - Linux
         if: matrix.os == 'ubuntu-latest'
         shell: bash
@@ -169,7 +178,7 @@ jobs:
           sudo bash -c "echo '::1         localhost localhost.localdomain localhost6 localhost6.localdomain6' >> /etc/hosts"
           sudo sysctl -w fs.file-max=2097152
       
-      # 4a. Update hosts file for networking tests (Windows)
+      # 5a. Update hosts file for networking tests (Windows)
       - name: Update hosts file - Windows
         if: matrix.os == 'windows-latest'
         shell: cmd
@@ -178,7 +187,7 @@ jobs:
           echo 127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4 > %SystemRoot%\System32\drivers\etc\hosts
           echo ::1         localhost localhost.localdomain localhost6 localhost6.localdomain6 >> %SystemRoot%\System32\drivers\etc\hosts
       
-      # 5. Build once with Java 25 and install artifacts
+      # 6. Build once with Java 25 and install artifacts
       - name: Build with Java 25 and install artifacts
         shell: bash
         run: |
@@ -186,7 +195,7 @@ jobs:
           mvn -version
           mvn clean install -DskipTests -B -V
       
-      # 6. Run tests with Java 17 (Temurin)
+      # 7. Run tests with Java 17 (Temurin)
       - name: Test with Java 17 (Temurin)
         id: test-java17-temurin
         shell: bash
@@ -211,7 +220,7 @@ jobs:
           path: '**/target/surefire-reports-java17-temurin/**'
           retention-days: 30
       
-      # 7. Run tests with Java 17 (Semeru)
+      # 8. Run tests with Java 17 (Semeru)
       - name: Test with Java 17 (Semeru)
         id: test-java17-semeru
         shell: bash
@@ -236,7 +245,7 @@ jobs:
           path: '**/target/surefire-reports-java17-semeru/**'
           retention-days: 30
       
-      # 8. Run tests with Java 21 (Temurin)
+      # 9. Run tests with Java 21 (Temurin)
       - name: Test with Java 21 (Temurin)
         id: test-java21-temurin
         shell: bash
@@ -261,7 +270,7 @@ jobs:
           path: '**/target/surefire-reports-java21-temurin/**'
           retention-days: 30
       
-      # 9. Run tests with Java 21 (Semeru)
+      # 10. Run tests with Java 21 (Semeru)
       - name: Test with Java 21 (Semeru)
         id: test-java21-semeru
         shell: bash
@@ -286,7 +295,7 @@ jobs:
           path: '**/target/surefire-reports-java21-semeru/**'
           retention-days: 30
       
-      # 10. Run tests with Java 25 (Temurin)
+      # 11. Run tests with Java 25 (Temurin)
       - name: Test with Java 25 (Temurin)
         id: test-java25-temurin
         shell: bash
@@ -311,7 +320,7 @@ jobs:
           path: '**/target/surefire-reports-java25-temurin/**'
           retention-days: 30
       
-      # 11. Run tests with Java 25 (Semeru)
+      # 12. Run tests with Java 25 (Semeru)
       - name: Test with Java 25 (Semeru)
         id: test-java25-semeru
         shell: bash
@@ -336,7 +345,7 @@ jobs:
           path: '**/target/surefire-reports-java25-semeru/**'
           retention-days: 30
       
-      # 12. Check test results - fail job if any test permutation failed
+      # 13. Check test results - fail job if any test permutation failed
       - name: Check test results
         if: always()
         shell: bash
